@@ -7,21 +7,26 @@ import Projects from "@/components/sections/Projects";
 import Experience from "@/components/sections/Experience";
 import Testimonials from "@/components/sections/Testimonials";
 import Contact from "@/components/sections/Contact";
-import { getPublicProjects } from "@/lib/content";
+import { getPublicProjects, getPublicSkills, getPublicExperience, getPublicEducation } from "@/lib/content";
 
 export const revalidate = 60; // re-render at most once a minute
 
 export default async function Home() {
-  const projects = await getPublicProjects();
+  const [projects, skills, experience, education] = await Promise.all([
+    getPublicProjects(),
+    getPublicSkills(),
+    getPublicExperience(),
+    getPublicEducation(),
+  ]);
 
   return (
     <main className="min-h-screen text-gray-900 dark:text-white">
       <Navbar />
       <Hero />
-      <About />
-      <Skills />
+      <About education={education} />
+      <Skills skills={skills} />
       <Projects projects={projects} />
-      <Experience />
+      <Experience experience={experience} />
       <Testimonials />
       <Contact />
       <Footer />

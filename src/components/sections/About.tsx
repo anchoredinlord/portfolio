@@ -2,7 +2,8 @@
 
 import { motion } from "framer-motion";
 import { MapPin, Mail, GraduationCap, Briefcase, Heart, Zap } from "lucide-react";
-import { personalInfo, education, stats, assets } from "@/lib/data";
+import { personalInfo, stats, assets } from "@/lib/data";
+import type { PublicEducation } from "@/lib/content";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Button from "@/components/ui/Button";
 import ProfileImage from "@/components/ui/ProfileImage";
@@ -26,12 +27,14 @@ function StatCard({ value, suffix, label }: { value: number; suffix: string; lab
   );
 }
 
-const highlights = [
-  { icon: MapPin,        label: "Location",  value: personalInfo.location },
-  { icon: Mail,          label: "Email",     value: personalInfo.email },
-  { icon: GraduationCap, label: "Education", value: education[0].degree },
-  { icon: Briefcase,     label: "Status",    value: "Open to Opportunities" },
-];
+function buildHighlights(edu?: PublicEducation) {
+  return [
+    { icon: MapPin,        label: "Location",  value: personalInfo.location },
+    { icon: Mail,          label: "Email",     value: personalInfo.email },
+    { icon: GraduationCap, label: "Education", value: edu?.degree ?? "BSc Software Engineering" },
+    { icon: Briefcase,     label: "Status",    value: "Open to Opportunities" },
+  ];
+}
 
 const passions = [
   { icon: Zap,           text: "Full-stack web applications" },
@@ -40,7 +43,9 @@ const passions = [
   { icon: Briefcase,     text: "Database design and systems" },
 ];
 
-export default function About() {
+export default function About({ education }: { education: PublicEducation[] }) {
+  const edu = education[0];
+  const highlights = buildHighlights(edu);
   return (
     <section id="about" className="py-24 section-layer">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -134,15 +139,15 @@ export default function About() {
                 </div>
                 <div>
                   <div className="font-semibold text-gray-900 dark:text-white text-sm">
-                    {education[0].degree}
+                    {edu?.degree ?? "Bachelor of Science in Software Engineering"}
                   </div>
                   <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                    {education[0].school} · {education[0].period}
+                    {edu ? `${edu.school} · ${edu.period}` : "Haramaya University"}
                   </div>
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
-                {education[0].achievements.map((a) => (
+                {(edu?.achievements ?? ["Software Engineering Student", "Full-Stack Development"]).map((a) => (
                   <span
                     key={a}
                     className="px-3 py-1 rounded-full bg-violet-50 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 text-xs font-medium border border-violet-100 dark:border-violet-800/40"

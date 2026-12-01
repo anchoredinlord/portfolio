@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Briefcase, GraduationCap, Trophy, Users } from "lucide-react";
-import { experience } from "@/lib/data";
+import type { PublicExperience } from "@/lib/content";
 import SectionHeading from "@/components/ui/SectionHeading";
 
 const typeConfig: Record<string, { icon: typeof Briefcase; color: string; bg: string }> = {
@@ -14,7 +14,7 @@ const typeConfig: Record<string, { icon: typeof Briefcase; color: string; bg: st
   Internship:{ icon: Briefcase,     color: "text-violet-600 dark:text-violet-400", bg: "bg-violet-100 dark:bg-violet-900/30" },
 };
 
-export default function Experience() {
+export default function Experience({ experience }: { experience: PublicExperience[] }) {
   return (
     <section id="experience" className="py-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

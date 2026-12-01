@@ -187,3 +187,304 @@ export async function toggleProjectVisibility(id: string, visible: boolean) {
   revalidatePath("/admin/projects");
   return { ok: true as const };
 }
+
+// ── Skills CRUD ───────────────────────────────────────────────
+
+const skillSchema = z.object({
+  name: z.string().min(1, "Name is required").max(80),
+  category: z.enum(["languages", "frontend", "backend", "tools"]),
+  level: z.coerce.number().int().min(0).max(100),
+  sortOrder: z.coerce.number().int().min(0).max(999),
+});
+
+export async function createSkill(
+  _prevState: ActionResult,
+  formData: FormData
+): Promise<ActionResult> {
+  const parsed = skillSchema.safeParse({
+    name: formData.get("name"),
+    category: formData.get("category"),
+    level: formData.get("level"),
+    sortOrder: formData.get("sortOrder"),
+  });
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.errors[0].message };
+  }
+
+  const supabase = await requireAdmin();
+  if (!supabase) return { ok: false, error: "Unauthorized" };
+
+  const { error } = await supabase.from("skills").insert({
+    name: parsed.data.name,
+    category: parsed.data.category,
+    level: parsed.data.level,
+    sort_order: parsed.data.sortOrder,
+  });
+  if (error) return { ok: false, error: "Failed to add skill: " + error.message };
+
+  revalidatePath("/");
+  revalidatePath("/admin/skills");
+  return { ok: true };
+}
+
+export async function updateSkill(
+  id: string,
+  _prevState: ActionResult,
+  formData: FormData
+): Promise<ActionResult> {
+  const parsed = skillSchema.safeParse({
+    name: formData.get("name"),
+    category: formData.get("category"),
+    level: formData.get("level"),
+    sortOrder: formData.get("sortOrder"),
+  });
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.errors[0].message };
+  }
+
+  const supabase = await requireAdmin();
+  if (!supabase) return { ok: false, error: "Unauthorized" };
+
+  const { error } = await supabase
+    .from("skills")
+    .update({
+      name: parsed.data.name,
+      category: parsed.data.category,
+      level: parsed.data.level,
+      sort_order: parsed.data.sortOrder,
+    })
+    .eq("id", id);
+  if (error) return { ok: false, error: "Failed to update skill: " + error.message };
+
+  revalidatePath("/");
+  revalidatePath("/admin/skills");
+  return { ok: true };
+}
+
+export async function deleteSkill(id: string): Promise<{ ok: boolean; error?: string }> {
+  const supabase = await requireAdmin();
+  if (!supabase) return { ok: false, error: "Unauthorized" };
+
+  const { error } = await supabase.from("skills").delete().eq("id", id);
+  if (error) return { ok: false, error: "Delete failed" };
+
+  revalidatePath("/");
+  revalidatePath("/admin/skills");
+  return { ok: true };
+}
+
+// ── Experience CRUD ───────────────────────────────────────────
+
+const experienceSchema = z.object({
+  role: z.string().min(3, "Role must be at least 3 characters").max(120),
+  company: z.string().min(2, "Company is required").max(120),
+  period: z.string().min(3, "Period is required (e.g. 2024 – Present)").max(60),
+  type: z.enum(["Education", "Projects", "Freelance", "Internship", "Achievement"]),
+  description: z.string().min(20, "Description must be at least 20 characters").max(1000),
+  achievements: z.string().max(2000).optional().or(z.literal("")),
+  technologies: z.string().max(300).optional().or(z.literal("")),
+  sortOrder: z.coerce.number().int().min(0).max(999),
+});
+
+function experiencePayload(d: z.infer<typeof experienceSchema>) {
+  return {
+    role: d.role,
+    company: d.company,
+    period: d.period,
+    type: d.type,
+    description: d.description,
+    achievements: toList(d.achievements),
+    technologies: toList(d.technologies),
+    sort_order: d.sortOrder,
+  };
+}
+
+export async function createExperience(
+  _prevState: ActionResult,
+  formData: FormData
+): Promise<ActionResult> {
+  const parsed = experienceSchema.safeParse({
+    role: formData.get("role"),
+    company: formData.get("company"),
+    period: formData.get("period"),
+    type: formData.get("type"),
+    description: formData.get("description"),
+    achievements: formData.get("achievements") ?? "",
+    technologies: formData.get("technologies") ?? "",
+    sortOrder: formData.get("sortOrder") ?? 0,
+  });
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.errors[0].message };
+  }
+
+  const supabase = await requireAdmin();
+  if (!supabase) return { ok: false, error: "Unauthorized" };
+
+  const { error } = await supabase.from("experience").insert(experiencePayload(parsed.data));
+  if (error) return { ok: false, error: "Failed to add experience: " + error.message };
+
+  revalidatePath("/");
+  revalidatePath("/admin/experience");
+  return { ok: true };
+}
+
+export async function updateExperience(
+  id: string,
+  _prevState: ActionResult,
+  formData: FormData
+): Promise<ActionResult> {
+  const parsed = experienceSchema.safeParse({
+    role: formData.get("role"),
+    company: formData.get("company"),
+    period: formData.get("period"),
+    type: formData.get("type"),
+    description: formData.get("description"),
+    achievements: formData.get("achievements") ?? "",
+    technologies: formData.get("technologies") ?? "",
+    sortOrder: formData.get("sortOrder") ?? 0,
+  });
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.errors[0].message };
+  }
+
+  const supabase = await requireAdmin();
+  if (!supabase) return { ok: false, error: "Unauthorized" };
+
+  const { error } = await supabase
+    .from("experience")
+    .update(experiencePayload(parsed.data))
+    .eq("id", id);
+  if (error) return { ok: false, error: "Failed to update experience: " + error.message };
+
+  revalidatePath("/");
+  revalidatePath("/admin/experience");
+  return { ok: true };
+}
+
+export async function deleteExperience(id: string): Promise<{ ok: boolean; error?: string }> {
+  const supabase = await requireAdmin();
+  if (!supabase) return { ok: false, error: "Unauthorized" };
+
+  const { error } = await supabase.from("experience").delete().eq("id", id);
+  if (error) return { ok: false, error: "Delete failed" };
+
+  revalidatePath("/");
+  revalidatePath("/admin/experience");
+  return { ok: true };
+}
+
+// ── Education CRUD ────────────────────────────────────────────
+
+const educationSchema = z.object({
+  degree: z.string().min(3, "Degree is required").max(150),
+  school: z.string().min(2, "School is required").max(150),
+  period: z.string().min(3, "Period is required").max(60),
+  description: z.string().max(1000).optional().or(z.literal("")),
+  achievements: z.string().max(1000).optional().or(z.literal("")),
+  sortOrder: z.coerce.number().int().min(0).max(999),
+});
+
+function educationPayload(d: z.infer<typeof educationSchema>) {
+  return {
+    degree: d.degree,
+    school: d.school,
+    period: d.period,
+    description: d.description || null,
+    achievements: toList(d.achievements),
+    sort_order: d.sortOrder,
+  };
+}
+
+export async function createEducation(
+  _prevState: ActionResult,
+  formData: FormData
+): Promise<ActionResult> {
+  const parsed = educationSchema.safeParse({
+    degree: formData.get("degree"),
+    school: formData.get("school"),
+    period: formData.get("period"),
+    description: formData.get("description") ?? "",
+    achievements: formData.get("achievements") ?? "",
+    sortOrder: formData.get("sortOrder") ?? 0,
+  });
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.errors[0].message };
+  }
+
+  const supabase = await requireAdmin();
+  if (!supabase) return { ok: false, error: "Unauthorized" };
+
+  const { error } = await supabase.from("education").insert(educationPayload(parsed.data));
+  if (error) return { ok: false, error: "Failed to add education: " + error.message };
+
+  revalidatePath("/");
+  revalidatePath("/admin/education");
+  return { ok: true };
+}
+
+export async function updateEducation(
+  id: string,
+  _prevState: ActionResult,
+  formData: FormData
+): Promise<ActionResult> {
+  const parsed = educationSchema.safeParse({
+    degree: formData.get("degree"),
+    school: formData.get("school"),
+    period: formData.get("period"),
+    description: formData.get("description") ?? "",
+    achievements: formData.get("achievements") ?? "",
+    sortOrder: formData.get("sortOrder") ?? 0,
+  });
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.errors[0].message };
+  }
+
+  const supabase = await requireAdmin();
+  if (!supabase) return { ok: false, error: "Unauthorized" };
+
+  const { error } = await supabase
+    .from("education")
+    .update(educationPayload(parsed.data))
+    .eq("id", id);
+  if (error) return { ok: false, error: "Failed to update education: " + error.message };
+
+  revalidatePath("/");
+  revalidatePath("/admin/education");
+  return { ok: true };
+}
+
+export async function deleteEducation(id: string): Promise<{ ok: boolean; error?: string }> {
+  const supabase = await requireAdmin();
+  if (!supabase) return { ok: false, error: "Unauthorized" };
+
+  const { error } = await supabase.from("education").delete().eq("id", id);
+  if (error) return { ok: false, error: "Delete failed" };
+
+  revalidatePath("/");
+  revalidatePath("/admin/education");
+  return { ok: true };
+}
+
+// ── Messages ──────────────────────────────────────────────────
+
+export async function toggleMessageRead(id: string, isRead: boolean): Promise<{ ok: boolean; error?: string }> {
+  const supabase = await requireAdmin();
+  if (!supabase) return { ok: false, error: "Unauthorized" };
+
+  const { error } = await supabase.from("messages").update({ is_read: isRead }).eq("id", id);
+  if (error) return { ok: false, error: "Update failed" };
+
+  revalidatePath("/admin/messages");
+  return { ok: true };
+}
+
+export async function deleteMessage(id: string): Promise<{ ok: boolean; error?: string }> {
+  const supabase = await requireAdmin();
+  if (!supabase) return { ok: false, error: "Unauthorized" };
+
+  const { error } = await supabase.from("messages").delete().eq("id", id);
+  if (error) return { ok: false, error: "Delete failed" };
+
+  revalidatePath("/admin/messages");
+  return { ok: true };
+}

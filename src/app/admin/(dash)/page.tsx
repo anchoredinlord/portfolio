@@ -34,10 +34,10 @@ export default async function AdminDashboard() {
 
   const cards = [
     { label: "Projects",    value: projects,   icon: FolderGit2,  href: "/admin/projects",   live: true },
-    { label: "Skills",      value: skills,     icon: Wrench,      href: "/admin/skills",     live: false },
-    { label: "Experience",  value: experience,  icon: Briefcase,   href: "/admin/experience", live: false },
-    { label: "Education",   value: education,   icon: GraduationCap, href: "/admin/education", live: false },
-    { label: "Messages",    value: messages,    icon: Inbox,        href: "/admin/messages",  live: false },
+    { label: "Skills",      value: skills,     icon: Wrench,      href: "/admin/skills",     live: true },
+    { label: "Experience",  value: experience,  icon: Briefcase,   href: "/admin/experience", live: true },
+    { label: "Education",   value: education,   icon: GraduationCap, href: "/admin/education", live: true },
+    { label: "Messages",    value: messages,    icon: Inbox,        href: "/admin/messages",  live: true },
   ];
 
   return (

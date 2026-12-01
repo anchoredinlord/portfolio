@@ -12,11 +12,11 @@ import { signOut } from "@/lib/admin/actions";
 
 const navItems = [
   { label: "Dashboard",  href: "/admin",            icon: LayoutDashboard },
-  { label: "Projects",  href: "/admin/projects",   icon: FolderGit2 },
-  { label: "Skills",    href: "/admin/skills",     icon: Wrench,        soon: true },
-  { label: "Experience", href: "/admin/experience", icon: Briefcase,    soon: true },
-  { label: "Education", href: "/admin/education",  icon: GraduationCap, soon: true },
-  { label: "Messages",  href: "/admin/messages",   icon: Inbox,         soon: true },
+  { label: "Projects",   href: "/admin/projects",   icon: FolderGit2 },
+  { label: "Skills",     href: "/admin/skills",     icon: Wrench },
+  { label: "Experience", href: "/admin/experience", icon: Briefcase },
+  { label: "Education",  href: "/admin/education",  icon: GraduationCap },
+  { label: "Messages",   href: "/admin/messages",   icon: Inbox },
   { label: "Resume",    href: "/admin/resume",     icon: FileText,      soon: true },
 ];
 

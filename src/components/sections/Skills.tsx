@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { useInView } from "react-intersection-observer";
-import { skills } from "@/lib/data";
+import type { PublicSkills, PublicSkill } from "@/lib/content";
 import SectionHeading from "@/components/ui/SectionHeading";
 
 const categoryConfig = {
@@ -58,7 +58,7 @@ function SkillCard({ name, level, color }: { name: string; level: number; color:
   );
 }
 
-export default function Skills() {
+export default function Skills({ skills }: { skills: PublicSkills }) {
   return (
     <section id="skills" className="py-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -69,7 +69,7 @@ export default function Skills() {
         />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {(Object.entries(skills) as [keyof typeof skills, typeof skills.frontend][]).map(
+          {(Object.entries(skills) as [keyof typeof categoryConfig, PublicSkill[]][]).map(
             ([category, skillList], catIndex) => {
               const config = categoryConfig[category];
               return (

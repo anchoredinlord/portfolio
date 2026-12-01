@@ -81,3 +81,164 @@ function toPublicProject(p: (typeof staticProjects)[number]): PublicProject {
     featured: p.featured,
   };
 }
+
+// ── Skills ────────────────────────────────────────────────────
+
+import { skills as staticSkills, experience as staticExperience, education as staticEducation } from "@/lib/data";
+
+export type PublicSkill = { name: string; level: number };
+export type PublicSkills = Record<string, PublicSkill[]>;
+
+export async function getPublicSkills(): Promise<PublicSkills> {
+  if (!supabaseConfigured()) {
+    return staticSkills as unknown as PublicSkills;
+  }
+
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("skills")
+      .select("name, category, level")
+      .order("sort_order", { ascending: true });
+
+    if (error || !data || data.length === 0) {
+      return staticSkills as unknown as PublicSkills;
+    }
+
+    const grouped: PublicSkills = { languages: [], frontend: [], backend: [], tools: [] };
+    for (const s of data) {
+      if (!grouped[s.category]) grouped[s.category] = [];
+      grouped[s.category].push({ name: s.name, level: s.level });
+    }
+    return grouped;
+  } catch {
+    return staticSkills as unknown as PublicSkills;
+  }
+}
+
+// ── Experience ────────────────────────────────────────────────
+
+export type PublicExperience = {
+  id: number | string;
+  role: string;
+  company: string;
+  period: string;
+  type: string;
+  description: string;
+  achievements: string[];
+  technologies: string[];
+};
+
+export async function getPublicExperience(): Promise<PublicExperience[]> {
+  if (!supabaseConfigured()) {
+    return staticExperience.map((e) => ({
+      id: e.id,
+      role: e.role,
+      company: e.company,
+      period: e.period,
+      type: e.type,
+      description: e.description,
+      achievements: e.achievements,
+      technologies: e.technologies,
+    }));
+  }
+
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("experience")
+      .select("id, role, company, period, type, description, achievements, technologies")
+      .order("sort_order", { ascending: true });
+
+    if (error || !data || data.length === 0) {
+      return staticExperience.map((e) => ({
+        id: e.id,
+        role: e.role,
+        company: e.company,
+        period: e.period,
+        type: e.type,
+        description: e.description,
+        achievements: e.achievements,
+        technologies: e.technologies,
+      }));
+    }
+
+    return data.map((e) => ({
+      id: e.id,
+      role: e.role,
+      company: e.company,
+      period: e.period,
+      type: e.type,
+      description: e.description,
+      achievements: e.achievements ?? [],
+      technologies: e.technologies ?? [],
+    }));
+  } catch {
+    return staticExperience.map((e) => ({
+      id: e.id,
+      role: e.role,
+      company: e.company,
+      period: e.period,
+      type: e.type,
+      description: e.description,
+      achievements: e.achievements,
+      technologies: e.technologies,
+    }));
+  }
+}
+
+// ── Education ─────────────────────────────────────────────────
+
+export type PublicEducation = {
+  degree: string;
+  school: string;
+  period: string;
+  description: string;
+  achievements: string[];
+};
+
+export async function getPublicEducation(): Promise<PublicEducation[]> {
+  if (!supabaseConfigured()) {
+    return staticEducation.map((e) => ({
+      degree: e.degree,
+      school: e.school,
+      period: e.period,
+      description: e.description,
+      achievements: e.achievements,
+    }));
+  }
+
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("education")
+      .select("degree, school, period, description, achievements")
+      .order("sort_order", { ascending: true });
+
+    if (error || !data || data.length === 0) {
+      return staticEducation.map((e) => ({
+        degree: e.degree,
+        school: e.school,
+        period: e.period,
+        description: e.description,
+        achievements: e.achievements,
+      }));
+    }
+
+    return data.map((e) => ({
+      degree: e.degree,
+      school: e.school,
+      period: e.period,
+      description: e.description ?? "",
+      achievements: e.achievements ?? [],
+    }));
+  } catch {
+    return staticEducation.map((e) => ({
+      degree: e.degree,
+      school: e.school,
+      period: e.period,
+      description: e.description,
+      achievements: e.achievements,
+    }));
+  }
+}

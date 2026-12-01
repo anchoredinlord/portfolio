@@ -76,10 +76,27 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // 3. Send emails via Resend
+  // 3. Save message to Supabase (primary delivery)
+  let saved = false;
   try {
-    const { Resend } = await import("resend");
-    const resend = new Resend(process.env.RESEND_API_KEY);
+    const { createClient } = await import("@/lib/supabase/server");
+    const supabase = await createClient();
+    const { error: dbError } = await supabase.from("messages").insert({
+      name: data.name,
+      email: data.email,
+      subject: data.subject,
+      message: data.message,
+    });
+    if (!dbError) saved = true;
+  } catch (dbErr) {
+    console.error("Message DB insert failed:", dbErr);
+  }
+
+  // 4. Send emails via Resend (optional — skip silently when not configured)
+  if (process.env.RESEND_API_KEY) {
+    try {
+      const { Resend } = await import("resend");
+      const resend = new Resend(process.env.RESEND_API_KEY);
 
     // ── Notify you ──
     await resend.emails.send({
@@ -127,17 +144,22 @@ export async function POST(req: NextRequest) {
         </div>
       `,
     });
+    } catch (emailError) {
+      console.error("Resend email failed (message still saved to inbox):", emailError);
+    }
+  }
 
+  // 5. Respond — inbox storage is the primary channel, email is a bonus
+  if (saved) {
     return NextResponse.json(
       { success: true, message: "Message sent successfully" },
       { status: 200 }
     );
-
-  } catch (error) {
-    console.error("Contact API error:", error);
-    return NextResponse.json(
-      { success: false, message: "Failed to send message. Please try again." },
-      { status: 500 }
-    );
   }
+
+  console.error("Contact API: message was neither saved nor emailed");
+  return NextResponse.json(
+    { success: false, message: "Failed to send message. Please try again." },
+    { status: 500 }
+  );
 }
