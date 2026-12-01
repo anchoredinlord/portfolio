@@ -2,16 +2,14 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Github, ExternalLink, ChevronDown, ChevronUp, Star, Clock } from "lucide-react";
-import { projects } from "@/lib/data";
+import { Github, ExternalLink, ChevronDown, ChevronUp, Star } from "lucide-react";
+import type { PublicProject } from "@/lib/content";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { cn } from "@/lib/utils";
 
-// Derive filter tabs from actual project categories — no empty tabs
-const allCategories = Array.from(new Set(projects.map((p) => p.category)));
-const categories = ["All", ...allCategories];
+const fallbackGithub = "https://github.com/anchoredinlord";
 
-function ProjectCard({ project, index }: { project: typeof projects[0]; index: number }) {
+function ProjectCard({ project, index }: { project: PublicProject; index: number }) {
   const [expanded, setExpanded] = useState(false);
 
   return (
@@ -30,14 +28,6 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
         </div>
       )}
 
-      {/* Coming Soon badge */}
-      {"status" in project && project.status === "coming-soon" && (
-        <div className="absolute top-4 right-4 z-10 flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/90 text-white text-xs font-semibold">
-          <Clock size={10} />
-          Coming Soon
-        </div>
-      )}
-
       {/* Project image placeholder */}
       <div className="relative h-48 bg-gradient-to-br from-violet-900 via-indigo-900 to-gray-900 overflow-hidden">
         <div className="absolute inset-0 flex items-center justify-center">
@@ -51,18 +41,9 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
           animate={{ opacity: [0.3, 0.6, 0.3] }}
           transition={{ duration: 4, repeat: Infinity }}
         />
-        {/* Hover overlay — hide links for coming-soon projects */}
-        {"status" in project && project.status === "coming-soon" ? (
-          <div className="absolute inset-0 bg-gray-950/70 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-            <span className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500/90 text-white text-sm font-semibold">
-              <Clock size={15} />
-              Project in progress — coming soon
-            </span>
-          </div>
-        ) : (
         <div className="absolute inset-0 bg-gray-950/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-4">
           <motion.a
-            href={project.github}
+            href={project.github ?? fallbackGithub}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white text-gray-900 text-sm font-semibold hover:bg-gray-100 transition-colors"
@@ -73,7 +54,7 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
             Code
           </motion.a>
           <motion.a
-            href={project.demo}
+            href={project.demo ?? project.github ?? fallbackGithub}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-600 text-white text-sm font-semibold hover:bg-violet-700 transition-colors"
@@ -84,7 +65,6 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
             Live Demo
           </motion.a>
         </div>
-        )}
       </div>
 
       {/* Content */}
@@ -100,7 +80,7 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
           </div>
           <div className="flex gap-2 ml-2 flex-shrink-0">
             <a
-              href={project.github}
+              href={project.github ?? fallbackGithub}
               target="_blank"
               rel="noopener noreferrer"
               className="p-1.5 rounded-lg text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
@@ -109,7 +89,7 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
               <Github size={16} />
             </a>
             <a
-              href={project.demo}
+              href={project.demo ?? project.github ?? fallbackGithub}
               target="_blank"
               rel="noopener noreferrer"
               className="p-1.5 rounded-lg text-gray-400 hover:text-violet-600 dark:hover:text-violet-400 hover:bg-violet-50 dark:hover:bg-violet-900/20 transition-colors"
@@ -196,8 +176,11 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
   );
 }
 
-export default function Projects() {
+export default function Projects({ projects }: { projects: PublicProject[] }) {
   const [activeCategory, setActiveCategory] = useState("All");
+
+  // Derive filter tabs from actual project categories — no empty tabs
+  const categories = ["All", ...Array.from(new Set(projects.map((p) => p.category)))];
 
   const filtered = activeCategory === "All"
     ? projects

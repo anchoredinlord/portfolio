@@ -7,15 +7,20 @@ import Projects from "@/components/sections/Projects";
 import Experience from "@/components/sections/Experience";
 import Testimonials from "@/components/sections/Testimonials";
 import Contact from "@/components/sections/Contact";
+import { getPublicProjects } from "@/lib/content";
 
-export default function Home() {
+export const revalidate = 60; // re-render at most once a minute
+
+export default async function Home() {
+  const projects = await getPublicProjects();
+
   return (
     <main className="min-h-screen text-gray-900 dark:text-white">
       <Navbar />
       <Hero />
       <About />
       <Skills />
-      <Projects />
+      <Projects projects={projects} />
       <Experience />
       <Testimonials />
       <Contact />
