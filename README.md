@@ -1,174 +1,145 @@
-# 🚀 Premium Developer Portfolio
+# Damoze Motuma — Portfolio with Admin CMS
 
-A production-ready, modern personal portfolio built with **Next.js 16**, **TypeScript**, **Tailwind CSS**, and **Framer Motion**.
+A production-ready personal portfolio website with a **private admin dashboard** for managing all content without touching code.
 
-![Portfolio Preview](public/og-image.jpg)
+Built with **Next.js 16**, **TypeScript**, **Tailwind CSS v4**, **Supabase**, and **Framer Motion**.
 
-## ✨ Features
+---
 
-- **Dark/Light Mode** — Smooth theme toggle with `next-themes`
-- **Framer Motion Animations** — Scroll-triggered, hover, and entrance animations
-- **Fully Responsive** — Mobile-first design, works on all screen sizes
-- **SEO Optimized** — Meta tags, Open Graph, Twitter cards, sitemap, robots.txt
-- **Contact Form** — Validated form with Zod + React Hook Form + API route
-- **TypeScript** — Fully typed codebase
-- **Performance** — Optimized images, lazy loading, code splitting
+## What This Is
 
-## 📁 Project Structure
+Two interfaces in one application:
 
-```
-portfolion/
-├── src/
-│   ├── app/
-│   │   ├── api/contact/route.ts    # Contact form API
-│   │   ├── globals.css             # Global styles
-│   │   ├── layout.tsx              # Root layout + SEO metadata
-│   │   ├── page.tsx                # Main page
-│   │   ├── sitemap.ts              # Auto-generated sitemap
-│   │   └── robots.ts               # Robots.txt
-│   ├── components/
-│   │   ├── layout/
-│   │   │   ├── Navbar.tsx          # Sticky navbar with mobile menu
-│   │   │   └── Footer.tsx          # Footer with social links
-│   │   ├── sections/
-│   │   │   ├── Hero.tsx            # Hero with animations
-│   │   │   ├── About.tsx           # About + stats
-│   │   │   ├── Skills.tsx          # Skill bars + tech grid
-│   │   │   ├── Projects.tsx        # Filterable project cards
-│   │   │   ├── Experience.tsx      # Timeline + certifications
-│   │   │   ├── Testimonials.tsx    # Carousel + grid
-│   │   │   └── Contact.tsx         # Contact form + info
-│   │   └── ui/
-│   │       ├── Button.tsx          # Reusable button component
-│   │       ├── SectionHeading.tsx  # Animated section headers
-│   │       └── ScrollToTop.tsx     # Floating scroll-to-top button
-│   └── lib/
-│       ├── data.ts                 # ⭐ ALL YOUR CONTENT — edit this!
-│       └── utils.ts                # Utility functions
-├── public/
-│   └── resume.pdf                  # Your resume
-├── .env.local                      # Environment variables
-└── next.config.ts                  # Next.js configuration
-```
+| Interface | Who sees it | What it does |
+|---|---|---|
+| **Public portfolio** | Everyone | Shows projects, skills, experience, contact |
+| **Private admin** (`/admin`) | Only you | Manage all portfolio content via a CMS |
 
-## 🛠️ Tech Stack
+Changes made in the admin dashboard reflect on the public site within 60 seconds — no code edits, no redeployment needed.
 
-| Category | Technology |
-|----------|-----------|
-| Framework | Next.js 16 (App Router) |
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Framework | Next.js 16 (App Router, Turbopack) |
 | Language | TypeScript |
 | Styling | Tailwind CSS v4 |
+| Database | Supabase (PostgreSQL) |
+| Auth | Supabase Auth + encrypted cookie sessions |
 | Animations | Framer Motion |
 | Forms | React Hook Form + Zod |
-| Icons | Lucide React |
-| Theme | next-themes |
+| Email | Resend |
 | Deployment | Vercel |
 
-## 🚀 Getting Started
+---
+
+## Admin Dashboard Features
+
+- **Profile editor** — name, bio, title, contact info, social links
+- **Projects** — full CRUD: add, edit, delete, toggle visibility, reorder
+- **Skills** — manage by category (Languages, Frontend, Backend, Tools) with proficiency levels
+- **Experience** — timeline entries with achievements and technologies
+- **Education** — qualifications and highlights
+- **Messages inbox** — contact form submissions with read/unread status and reply-by-email
+
+---
+
+## Security
+
+- Routes protected by Next.js 16 Proxy (middleware) + server-side session checks
+- Passwords managed entirely by Supabase Auth — never stored in code
+- PostgreSQL Row Level Security: public read-only, authenticated-only writes
+- Contact message submissions: anyone can send, only admin can read
+- Zero secrets in the codebase
+
+---
+
+## Project Structure
+
+```
+src/
+├── app/
+│   ├── admin/           # Private CMS (login, dashboard, CRUD pages)
+│   ├── api/
+│   │   ├── admin/       # Server-side auth proxy
+│   │   └── contact/     # Contact form handler
+│   └── page.tsx         # Public portfolio (fetches from DB)
+├── components/
+│   ├── admin/           # Dashboard UI components
+│   ├── layout/          # Navbar, Footer
+│   ├── sections/        # Hero, About, Skills, Projects, Experience...
+│   └── ui/              # Shared UI primitives
+└── lib/
+    ├── admin/actions.ts  # Server actions (CRUD)
+    ├── content.ts        # Public content layer (DB + static fallback)
+    ├── data.ts           # Static fallback data
+    └── supabase/         # Server + browser clients
+supabase/
+    ├── schema.sql        # Tables + RLS policies + seed
+    └── seed-content.sql  # Skills, experience, education, profile
+```
+
+---
+
+## Local Setup
 
 ### 1. Install dependencies
+
 ```bash
 npm install --legacy-peer-deps
 ```
 
-### 2. Set up environment variables
+### 2. Create a Supabase project
+
+Go to [supabase.com](https://supabase.com), create a free project, then:
+
+- Run `supabase/schema.sql` in the SQL Editor
+- Run `supabase/seed-content.sql` in the SQL Editor
+- Create an admin user: **Authentication → Users → Add user**
+
+### 3. Configure environment variables
+
 ```bash
-cp .env.local.example .env.local
-# Edit .env.local with your values
+cp .env.example .env
 ```
 
-### 3. Run development server
+Fill in `.env`:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+RESEND_API_KEY=your-resend-key        # optional
+CONTACT_EMAIL=your@email.com
+```
+
+### 4. Run the dev server
+
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000)
-
-### 4. Build for production
-```bash
-npm run build
-npm start
-```
-
-## ✏️ Personalization
-
-**All content is in one file: `src/lib/data.ts`**
-
-Edit these exports to personalize:
-- `personalInfo` — Your name, bio, social links, email
-- `education` — Your education background
-- `skills` — Your technical skills and proficiency levels
-- `projects` — Your projects with descriptions and links
-- `experience` — Work history, internships, achievements
-- `certifications` — Your certifications
-- `testimonials` — Client/colleague testimonials
-
-### Adding your profile photo
-Replace the avatar placeholder in `Hero.tsx`:
-```tsx
-// Replace the initials div with:
-<Image src="/avatar.jpg" alt="Your Name" fill className="object-cover" />
-```
-Then add your photo as `public/avatar.jpg`.
-
-## 📧 Contact Form Setup
-
-To enable email sending, configure your SMTP in `.env.local`:
-
-```env
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_USER=your-email@gmail.com
-SMTP_PASS=your-app-password   # Gmail App Password
-CONTACT_EMAIL=your-email@gmail.com
-```
-
-Then uncomment the nodemailer code in `src/app/api/contact/route.ts`.
-
-**Gmail App Password:** Google Account → Security → 2-Step Verification → App Passwords
-
-## 🌐 Deployment (Vercel)
-
-### Option 1: Vercel CLI
-```bash
-npm install -g vercel
-vercel login
-vercel --prod
-```
-
-### Option 2: GitHub + Vercel Dashboard
-1. Push to GitHub: `git push origin main`
-2. Go to [vercel.com](https://vercel.com) → New Project
-3. Import your GitHub repo
-4. Add environment variables in Vercel dashboard
-5. Deploy!
-
-### Custom Domain
-In Vercel dashboard → Project → Settings → Domains → Add your domain.
-
-## 📊 Performance
-
-Target Lighthouse scores:
-- Performance: 95+
-- Accessibility: 100
-- Best Practices: 100
-- SEO: 100
-
-## 🔧 GitHub Setup
-
-```bash
-git init
-git add .
-git commit -m "feat: initial portfolio setup"
-git branch -M main
-git remote add origin https://github.com/yourusername/portfolio.git
-git push -u origin main
-```
-
-## 📄 License
-
-MIT License — feel free to use this as a template for your own portfolio.
+- Public site: [http://localhost:3000](http://localhost:3000)
+- Admin login: [http://localhost:3000/admin/login](http://localhost:3000/admin/login)
 
 ---
 
-Built with ❤️ using Next.js, TypeScript, Tailwind CSS, and Framer Motion.
+## Deployment (Vercel)
+
+1. Push to GitHub and import the repo in [vercel.com](https://vercel.com)
+2. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` as environment variables
+3. Deploy — Vercel builds and serves it automatically
+
+In Supabase: **Authentication → URL Configuration → Site URL** → set to your production domain.
+
+---
+
+## About Me
+
+**Damoze Motuma** — Software Engineering student at Haramaya University (2024–2028).  
+Focused on full-stack development, backend engineering, database systems, and AI integration.
+
+- GitHub: [github.com/anchoredinlord](https://github.com/anchoredinlord)
+- LinkedIn: [linkedin.com/in/damozemotuma](https://linkedin.com/in/damozemotuma)
+- Email: damozemotumaguyasa@gmail.com
