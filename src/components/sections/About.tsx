@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { MapPin, Mail, GraduationCap, Briefcase, Heart, Zap } from "lucide-react";
 import { personalInfo, stats, assets } from "@/lib/data";
-import type { PublicEducation } from "@/lib/content";
+import type { PublicEducation, PublicProfile } from "@/lib/content";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Button from "@/components/ui/Button";
 import ProfileImage from "@/components/ui/ProfileImage";
@@ -27,10 +27,10 @@ function StatCard({ value, suffix, label }: { value: number; suffix: string; lab
   );
 }
 
-function buildHighlights(edu?: PublicEducation) {
+function buildHighlights(edu?: PublicEducation, p: PublicProfile = personalInfo as unknown as PublicProfile) {
   return [
-    { icon: MapPin,        label: "Location",  value: personalInfo.location },
-    { icon: Mail,          label: "Email",     value: personalInfo.email },
+    { icon: MapPin,        label: "Location",  value: p.location },
+    { icon: Mail,          label: "Email",     value: p.email },
     { icon: GraduationCap, label: "Education", value: edu?.degree ?? "BSc Software Engineering" },
     { icon: Briefcase,     label: "Status",    value: "Open to Opportunities" },
   ];
@@ -43,9 +43,10 @@ const passions = [
   { icon: Briefcase,     text: "Database design and systems" },
 ];
 
-export default function About({ education }: { education: PublicEducation[] }) {
+export default function About({ education, profile }: { education: PublicEducation[]; profile: PublicProfile }) {
   const edu = education[0];
-  const highlights = buildHighlights(edu);
+  const p = profile;
+  const highlights = buildHighlights(edu, p);
   return (
     <section id="about" className="py-24 section-layer">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -72,7 +73,7 @@ export default function About({ education }: { education: PublicEducation[] }) {
               <div className="relative w-full h-56 overflow-hidden">
                 <ProfileImage
                   src={assets.aboutPhoto}
-                  alt={`${personalInfo.name} — About`}
+                  alt={`${p.name} — About`}
                   size={600}
                   className="w-full h-full object-cover object-top"
                 />
@@ -87,8 +88,8 @@ export default function About({ education }: { education: PublicEducation[] }) {
                 <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/2 pointer-events-none" />
 
                 <div className="relative z-10">
-                  <h3 className="text-2xl font-bold mb-0.5">{personalInfo.name}</h3>
-                  <p className="text-violet-200 text-sm mb-6">{personalInfo.title}</p>
+                  <h3 className="text-2xl font-bold mb-0.5">{p.name}</h3>
+                  <p className="text-violet-200 text-sm mb-6">{p.title}</p>
 
                   <div className="space-y-3">
                     {highlights.map(({ icon: Icon, label, value }) => (
@@ -124,7 +125,7 @@ export default function About({ education }: { education: PublicEducation[] }) {
           >
             {/* Bio paragraphs */}
             <div className="space-y-5">
-              {personalInfo.about.split("\n\n").map((paragraph, i) => (
+              {p.about.split("\n\n").map((paragraph, i) => (
                 <p key={i} className="text-gray-600 dark:text-gray-300 leading-relaxed text-base">
                   {paragraph}
                 </p>
@@ -186,7 +187,7 @@ export default function About({ education }: { education: PublicEducation[] }) {
               >
                 Get In Touch
               </Button>
-              <Button href={assets.resume} variant="outline">
+              <Button href={p.resumeUrl || assets.resume} variant="outline">
                 Download CV
               </Button>
             </div>

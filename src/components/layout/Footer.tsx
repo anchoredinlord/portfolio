@@ -3,15 +3,18 @@
 import { motion } from "framer-motion";
 import { Github, Linkedin, Twitter, Send, Heart, Download, FileText, ArrowUp } from "lucide-react";
 import { personalInfo, navLinks, assets } from "@/lib/data";
+import type { PublicProfile } from "@/lib/content";
 
-const socialLinks = [
-  { icon: Github,   href: personalInfo.github,   label: "GitHub" },
-  { icon: Linkedin, href: personalInfo.linkedin,  label: "LinkedIn" },
-  { icon: Twitter,  href: personalInfo.twitter,   label: "Twitter" },
-  { icon: Send,     href: personalInfo.telegram,  label: "Telegram" },
-];
+export default function Footer({ profile }: { profile: PublicProfile }) {
+  const p = { ...personalInfo, ...profile };
 
-export default function Footer() {
+  const socialLinks = [
+    { icon: Github,   href: p.github,   label: "GitHub" },
+    { icon: Linkedin, href: p.linkedin,  label: "LinkedIn" },
+    { icon: Twitter,  href: p.twitter,   label: "Twitter" },
+    { icon: Send,     href: p.telegram,  label: "Telegram" },
+  ];
+
   const handleNavClick = (href: string) => {
     const id = href.replace("#", "");
     const el = document.getElementById(id);
@@ -26,14 +29,13 @@ export default function Footer() {
           {/* Brand */}
           <div className="md:col-span-1">
             <div className="text-2xl font-bold bg-linear-to-r from-violet-400 to-indigo-400 bg-clip-text text-transparent mb-3">
-              {personalInfo.firstName}.
+              {p.firstName}.
             </div>
             <p className="text-sm text-gray-500 leading-relaxed mb-4">
-              {personalInfo.bio}
+              {p.bio}
             </p>
-            {/* Resume download */}
             <motion.a
-              href={assets.resume}
+              href={p.resumeUrl || assets.resume}
               download
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-600/20 border border-violet-600/40 text-violet-300 text-sm font-medium hover:bg-violet-600/30 hover:border-violet-500 transition-all"
               whileHover={{ scale: 1.02 }}
@@ -67,7 +69,7 @@ export default function Footer() {
             <ul className="space-y-2">
               <li>
                 <a
-                  href={assets.resume}
+                  href={p.resumeUrl || assets.resume}
                   download
                   className="flex items-center gap-2 text-sm text-gray-500 hover:text-violet-400 transition-colors"
                 >
@@ -75,7 +77,6 @@ export default function Footer() {
                   Resume / CV
                 </a>
               </li>
-              {/* Add more documents here as needed */}
             </ul>
           </div>
 
@@ -83,12 +84,12 @@ export default function Footer() {
           <div>
             <h3 className="text-white font-semibold mb-4">Get In Touch</h3>
             <a
-              href={`mailto:${personalInfo.email}`}
+              href={`mailto:${p.email}`}
               className="text-sm text-gray-500 hover:text-violet-400 transition-colors block mb-1 break-all"
             >
-              {personalInfo.email}
+              {p.email}
             </a>
-            <p className="text-sm text-gray-500 mb-4">{personalInfo.location}</p>
+            <p className="text-sm text-gray-500 mb-4">{p.location}</p>
             <div className="flex gap-3">
               {socialLinks.map(({ icon: Icon, href, label }) => (
                 <motion.a
@@ -111,13 +112,12 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-gray-800 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-sm text-gray-600">
-            © {new Date().getFullYear()} {personalInfo.name}. All rights reserved.
+            © {new Date().getFullYear()} {p.name}. All rights reserved.
           </p>
           <div className="flex items-center gap-4">
             <p className="text-sm text-gray-600 flex items-center gap-1">
               Built with <Heart size={12} className="text-red-500 fill-red-500 mx-1" /> using Next.js and Tailwind CSS
             </p>
-            {/* Scroll to top — always visible here */}
             <motion.button
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
               className="w-9 h-9 rounded-full bg-violet-600 hover:bg-violet-500

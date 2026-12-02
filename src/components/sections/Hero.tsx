@@ -4,10 +4,12 @@ import { motion } from "framer-motion";
 import { ArrowDown, Github, Linkedin, Download, Sparkles, Code2, Database } from "lucide-react";
 import { TypeAnimation } from "react-type-animation";
 import { personalInfo, assets } from "@/lib/data";
+import type { PublicProfile } from "@/lib/content";
 import Button from "@/components/ui/Button";
 import ProfileImage from "@/components/ui/ProfileImage";
 
-export default function Hero() {
+export default function Hero({ profile }: { profile: PublicProfile }) {
+  const p = { ...personalInfo, ...profile };
   const handleScroll = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
@@ -55,9 +57,9 @@ export default function Hero() {
               transition={{ duration: 0.6, delay: 0.2 }}
               className="text-5xl md:text-6xl lg:text-7xl font-extrabold text-gray-900 dark:text-white mb-4 leading-tight"
             >
-              {personalInfo.firstName}{" "}
+              {p.firstName}{" "}
               <span className="bg-gradient-to-r from-violet-400 via-purple-400 to-indigo-400 bg-clip-text text-transparent">
-                {personalInfo.lastName}
+                {p.lastName}
               </span>
             </motion.h1>
 
@@ -84,7 +86,7 @@ export default function Hero() {
               transition={{ duration: 0.5, delay: 0.4 }}
               className="text-gray-700 dark:text-gray-400 text-lg leading-relaxed max-w-xl mb-8 mx-auto lg:mx-0"
             >
-              {personalInfo.bio}
+              {p.bio}
             </motion.p>
 
             {/* CTA Buttons */}
@@ -112,7 +114,7 @@ export default function Hero() {
                 View Projects
               </Button>
               <Button
-                href={assets.resume}
+                href={p.resumeUrl || assets.resume}
                 variant="ghost"
                 size="lg"
                 className="text-gray-300 hover:text-white hover:bg-gray-800"
@@ -132,8 +134,8 @@ export default function Hero() {
               <span className="text-gray-500 dark:text-gray-500 text-sm">Find me on</span>
               <div className="flex gap-3">
                 {[
-                  { icon: Github, href: personalInfo.github, label: "GitHub" },
-                  { icon: Linkedin, href: personalInfo.linkedin, label: "LinkedIn" },
+                  { icon: Github, href: p.github, label: "GitHub" },
+                  { icon: Linkedin, href: p.linkedin, label: "LinkedIn" },
                 ].map(({ icon: Icon, href, label }) => (
                   <motion.a
                     key={label}
@@ -170,7 +172,7 @@ export default function Hero() {
               <div className="relative w-64 h-64 md:w-80 md:h-80 rounded-full p-1 bg-gradient-to-br from-violet-500 to-indigo-500">
                 <div className="w-full h-full rounded-full overflow-hidden">
                   <ProfileImage
-                    src={assets.heroPhoto}
+                    src={p.avatarUrl || assets.heroPhoto}
                     size={320}
                     className="w-full h-full rounded-full"
                   />

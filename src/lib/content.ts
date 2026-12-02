@@ -242,3 +242,85 @@ export async function getPublicEducation(): Promise<PublicEducation[]> {
     }));
   }
 }
+
+// ── Profile ───────────────────────────────────────────────────
+
+import { personalInfo, assets } from "@/lib/data";
+
+export type PublicProfile = {
+  name: string;
+  firstName: string;
+  lastName: string;
+  title: string;
+  bio: string;
+  about: string;
+  email: string;
+  phone: string;
+  location: string;
+  github: string;
+  linkedin: string;
+  twitter: string;
+  telegram: string;
+  whatsapp: string;
+  avatarUrl: string;
+  resumeUrl: string;
+};
+
+function fallbackProfile(): PublicProfile {
+  return {
+    name: personalInfo.name,
+    firstName: personalInfo.firstName,
+    lastName: personalInfo.lastName,
+    title: personalInfo.title,
+    bio: personalInfo.bio,
+    about: personalInfo.about,
+    email: personalInfo.email,
+    phone: personalInfo.phone,
+    location: personalInfo.location,
+    github: personalInfo.github,
+    linkedin: personalInfo.linkedin,
+    twitter: personalInfo.twitter,
+    telegram: personalInfo.telegram,
+    whatsapp: personalInfo.whatsapp,
+    avatarUrl: assets.heroPhoto,
+    resumeUrl: assets.resume,
+  };
+}
+
+export async function getPublicProfile(): Promise<PublicProfile> {
+  if (!supabaseConfigured()) return fallbackProfile();
+
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("profile")
+      .select("*")
+      .eq("id", 1)
+      .single();
+
+    if (error || !data) return fallbackProfile();
+
+    const name: string = data.name ?? personalInfo.name;
+    const [firstName, ...rest] = name.split(" ");
+    return {
+      name,
+      firstName,
+      lastName: rest.join(" ") || personalInfo.lastName,
+      title: data.title ?? personalInfo.title,
+      bio: data.bio ?? personalInfo.bio,
+      about: data.about ?? personalInfo.about,
+      email: data.email ?? personalInfo.email,
+      phone: data.phone ?? personalInfo.phone,
+      location: data.location ?? personalInfo.location,
+      github: data.github_url ?? personalInfo.github,
+      linkedin: data.linkedin_url ?? personalInfo.linkedin,
+      twitter: data.twitter_url ?? personalInfo.twitter,
+      telegram: data.telegram_url ?? personalInfo.telegram,
+      whatsapp: data.whatsapp_url ?? personalInfo.whatsapp,
+      avatarUrl: data.avatar_url ?? assets.heroPhoto,
+      resumeUrl: data.resume_url ?? assets.resume,
+    };
+  } catch {
+    return fallbackProfile();
+  }
+}

@@ -10,6 +10,7 @@ import {
   CheckCircle, AlertCircle, Loader2
 } from "lucide-react";
 import { personalInfo } from "@/lib/data";
+import type { PublicProfile } from "@/lib/content";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Button from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
@@ -23,23 +24,24 @@ const schema = z.object({
 
 type FormData = z.infer<typeof schema>;
 
-const contactInfo = [
-  { icon: Mail,    label: "Email",    value: personalInfo.email,    href: `mailto:${personalInfo.email}` },
-  { icon: Phone,   label: "Phone",    value: personalInfo.phone,    href: `tel:${personalInfo.phone}` },
-  { icon: MapPin,  label: "Location", value: personalInfo.location, href: "#" },
-];
+export default function Contact({ profile }: { profile: PublicProfile }) {
+  const p = { ...personalInfo, ...profile };
+  const contactInfo = [
+    { icon: Mail,    label: "Email",    value: p.email,    href: `mailto:${p.email}` },
+    { icon: Phone,   label: "Phone",    value: p.phone,    href: `tel:${p.phone}` },
+    { icon: MapPin,  label: "Location", value: p.location, href: "#" },
+  ];
 
-const socialLinks = [
-  { icon: Github,   href: personalInfo.github,   label: "GitHub",    color: "hover:text-white hover:bg-gray-800 dark:hover:bg-gray-700" },
-  { icon: Linkedin, href: personalInfo.linkedin,  label: "LinkedIn",  color: "hover:text-white hover:bg-blue-600" },
-  { icon: Twitter,  href: personalInfo.twitter,   label: "Twitter/X", color: "hover:text-white hover:bg-sky-500" },
-  { icon: Send,     href: personalInfo.telegram,  label: "Telegram",  color: "hover:text-white hover:bg-blue-500" },
-];
+  const socialLinks = [
+    { icon: Github,   href: p.github,   label: "GitHub",    color: "hover:text-white hover:bg-gray-800 dark:hover:bg-gray-700" },
+    { icon: Linkedin, href: p.linkedin,  label: "LinkedIn",  color: "hover:text-white hover:bg-blue-600" },
+    { icon: Twitter,  href: p.twitter,   label: "Twitter/X", color: "hover:text-white hover:bg-sky-500" },
+    { icon: Send,     href: p.telegram,  label: "Telegram",  color: "hover:text-white hover:bg-blue-500" },
+  ];
 
-const inputBase =
+  const inputBase =
   "w-full px-4 py-3 rounded-xl border text-sm bg-white dark:bg-gray-900 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-violet-500 transition-all duration-200";
 
-export default function Contact() {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
 
   const {

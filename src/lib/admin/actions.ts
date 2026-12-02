@@ -488,3 +488,78 @@ export async function deleteMessage(id: string): Promise<{ ok: boolean; error?: 
   revalidatePath("/admin/messages");
   return { ok: true };
 }
+
+// ── Profile (single row, id = 1) ──────────────────────────────
+
+const profileSchema = z.object({
+  name: z.string().min(3, "Name must be at least 3 characters").max(100),
+  title: z.string().min(3, "Title is required").max(120),
+  bio: z.string().min(20, "Bio must be at least 20 characters").max(400),
+  about: z.string().min(50, "About text must be at least 50 characters").max(5000),
+  email: z.string().email("Must be a valid email"),
+  phone: z.string().max(30).optional().or(z.literal("")),
+  location: z.string().max(80).optional().or(z.literal("")),
+  githubUrl: z.string().url("Must be a valid URL").optional().or(z.literal("")),
+  linkedinUrl: z.string().url("Must be a valid URL").optional().or(z.literal("")),
+  twitterUrl: z.string().url("Must be a valid URL").optional().or(z.literal("")),
+  telegramUrl: z.string().url("Must be a valid URL").optional().or(z.literal("")),
+  whatsappUrl: z.string().url("Must be a valid URL").optional().or(z.literal("")),
+  avatarUrl: z.string().max(500).optional().or(z.literal("")),
+  resumeUrl: z.string().max(500).optional().or(z.literal("")),
+});
+
+export async function updateProfile(
+  _prevState: ActionResult,
+  formData: FormData
+): Promise<ActionResult> {
+  const parsed = profileSchema.safeParse({
+    name: formData.get("name"),
+    title: formData.get("title"),
+    bio: formData.get("bio"),
+    about: formData.get("about"),
+    email: formData.get("email"),
+    phone: formData.get("phone") ?? "",
+    location: formData.get("location") ?? "",
+    githubUrl: formData.get("githubUrl") ?? "",
+    linkedinUrl: formData.get("linkedinUrl") ?? "",
+    twitterUrl: formData.get("twitterUrl") ?? "",
+    telegramUrl: formData.get("telegramUrl") ?? "",
+    whatsappUrl: formData.get("whatsappUrl") ?? "",
+    avatarUrl: formData.get("avatarUrl") ?? "",
+    resumeUrl: formData.get("resumeUrl") ?? "",
+  });
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.errors[0].message };
+  }
+
+  const supabase = await requireAdmin();
+  if (!supabase) return { ok: false, error: "Unauthorized" };
+
+  const d = parsed.data;
+  const { error } = await supabase
+    .from("profile")
+    .update({
+      name: d.name,
+      title: d.title,
+      bio: d.bio,
+      about: d.about,
+      email: d.email,
+      phone: d.phone || null,
+      location: d.location || null,
+      github_url: d.githubUrl || null,
+      linkedin_url: d.linkedinUrl || null,
+      twitter_url: d.twitterUrl || null,
+      telegram_url: d.telegramUrl || null,
+      whatsapp_url: d.whatsappUrl || null,
+      avatar_url: d.avatarUrl || null,
+      resume_url: d.resumeUrl || null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", 1);
+
+  if (error) return { ok: false, error: "Failed to save profile: " + error.message };
+
+  revalidatePath("/");
+  revalidatePath("/admin/profile");
+  return { ok: true };
+}

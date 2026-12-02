@@ -5,9 +5,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, Moon, Sun, Download } from "lucide-react";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { navLinks, personalInfo, assets } from "@/lib/data";
+import type { PublicProfile } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
-export default function Navbar() {
+export default function Navbar({ profile }: { profile: PublicProfile }) {
+  const p = { ...personalInfo, ...profile };
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
@@ -72,7 +74,7 @@ export default function Navbar() {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >
-            {personalInfo.firstName}
+            {p.firstName}
             <span className="text-gray-900 dark:text-white">.</span>
           </motion.button>
 
@@ -111,7 +113,7 @@ export default function Navbar() {
 
             {/* Resume Download */}
             <motion.a
-              href={assets.resume}
+              href={p.resumeUrl || assets.resume}
               download
               className="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-linear-to-r from-violet-600 to-indigo-600 text-white text-sm font-semibold shadow-lg shadow-violet-500/25 hover:shadow-violet-500/40 transition-shadow"
               whileHover={{ scale: 1.02 }}
@@ -163,7 +165,7 @@ export default function Navbar() {
                 </motion.button>
               ))}
               <a
-                href={assets.resume}
+                href={p.resumeUrl || assets.resume}
                 download
                 className="flex items-center gap-2 px-4 py-3 rounded-xl bg-linear-to-r from-violet-600 to-indigo-600 text-white text-sm font-semibold mt-2"
               >

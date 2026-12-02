@@ -6,12 +6,13 @@ import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard, FolderGit2, Wrench, Briefcase, GraduationCap,
-  Inbox, FileText, LogOut, Menu, X, ExternalLink,
+  Inbox, FileText, LogOut, Menu, X, ExternalLink, Users,
 } from "lucide-react";
 import { signOut } from "@/lib/admin/actions";
 
 const navItems = [
   { label: "Dashboard",  href: "/admin",            icon: LayoutDashboard },
+  { label: "Profile",    href: "/admin/profile",    icon: Users },
   { label: "Projects",   href: "/admin/projects",   icon: FolderGit2 },
   { label: "Skills",     href: "/admin/skills",     icon: Wrench },
   { label: "Experience", href: "/admin/experience", icon: Briefcase },
