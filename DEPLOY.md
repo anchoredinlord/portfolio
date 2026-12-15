@@ -104,3 +104,4 @@ git push
 | Contact form not sending | Check RESEND_API_KEY is set in Vercel env vars |
 | Images not showing | Make sure files are committed to Git (`git add public/`) |
 | Site shows old version | Hard refresh: Ctrl+Shift+R |
+# Portfolio CMS — Live on demozmoti.vercel.app
