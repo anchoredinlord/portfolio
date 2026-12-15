@@ -1,21 +1,22 @@
 # Damoze Motuma — Portfolio with Admin CMS
 
-A production-ready personal portfolio website with a **private admin dashboard** for managing all content without touching code.
+A production-ready personal portfolio website with a **private admin dashboard (CMS)** for managing all content dynamically — no code edits, no redeployment needed for content updates.
 
-Built with **Next.js 16**, **TypeScript**, **Tailwind CSS v4**, **Supabase**, and **Framer Motion**.
+**Live site:** https://demozmoti.vercel.app  
+**Admin dashboard:** https://demozmoti.vercel.app/admin/login
+
+Built with **Next.js 16**, **TypeScript**, **Tailwind CSS v4**, **Supabase (PostgreSQL + Auth)**, and **Framer Motion**.
 
 ---
 
-## What This Is
+## Two Interfaces, One Application
 
-Two interfaces in one application:
-
-| Interface | Who sees it | What it does |
+| Interface | URL | Access |
 |---|---|---|
-| **Public portfolio** | Everyone | Shows projects, skills, experience, contact |
-| **Private admin** (`/admin`) | Only you | Manage all portfolio content via a CMS |
+| Public portfolio | `demozmoti.vercel.app` | Everyone |
+| Private admin CMS | `demozmoti.vercel.app/admin` | Admin only (password protected) |
 
-Changes made in the admin dashboard reflect on the public site within 60 seconds — no code edits, no redeployment needed.
+Changes saved in the admin dashboard reflect on the public site within 60 seconds automatically.
 
 ---
 
@@ -30,29 +31,71 @@ Changes made in the admin dashboard reflect on the public site within 60 seconds
 | Auth | Supabase Auth + encrypted cookie sessions |
 | Animations | Framer Motion |
 | Forms | React Hook Form + Zod |
-| Email | Resend |
+| Email | Resend (optional) |
 | Deployment | Vercel |
 
 ---
 
-## Admin Dashboard Features
+## Public Portfolio Sections
 
-- **Profile editor** — name, bio, title, contact info, social links
-- **Projects** — full CRUD: add, edit, delete, toggle visibility, reorder
-- **Skills** — manage by category (Languages, Frontend, Backend, Tools) with proficiency levels
-- **Experience** — timeline entries with achievements and technologies
-- **Education** — qualifications and highlights
-- **Messages inbox** — contact form submissions with read/unread status and reply-by-email
+- **Hero** — name, title, animated roles, bio, social links, resume download
+- **About** — biography, education, stats, passion highlights
+- **Skills** — categorized skill bars (Languages, Frontend, Backend, Tools)
+- **Projects** — filterable project cards with GitHub and live demo links
+- **Experience** — timeline with achievements and technologies
+- **Contact** — validated contact form, messages saved to admin inbox
 
 ---
 
-## Security
+## Admin Dashboard (CMS)
 
-- Routes protected by Next.js 16 Proxy (middleware) + server-side session checks
-- Passwords managed entirely by Supabase Auth — never stored in code
-- PostgreSQL Row Level Security: public read-only, authenticated-only writes
-- Contact message submissions: anyone can send, only admin can read
-- Zero secrets in the codebase
+All sections of the public portfolio are managed from the private dashboard at `/admin`:
+
+### Profile Editor
+- Update name, professional title, bio, about text
+- Manage email, phone, location
+- Update all social media links (GitHub, LinkedIn, Twitter, Telegram, WhatsApp)
+- Set avatar image URL and resume download URL
+
+### Projects Manager
+- Add, edit, delete projects
+- Toggle visibility (show/hide on public site)
+- Set featured status and display order
+- Manage GitHub repo links and live demo URLs
+- Add technologies, features, and challenges per project
+
+### Skills Manager
+- Add, edit, delete skills
+- Organize into categories: Programming Languages, Frontend, Backend, Dev Tools
+- Set proficiency level (0–100) and display order
+
+### Experience Manager
+- Add, edit, delete experience entries
+- Types: Education, Projects, Freelance, Internship, Achievement
+- Manage achievements list and technologies per entry
+
+### Education Manager
+- Add, edit, delete qualifications
+- Manage degree, school, period, description, highlights
+
+### Messages Inbox
+- All contact form submissions saved here automatically
+- Read / unread status
+- Message detail view with reply-by-email button
+- Delete messages
+
+---
+
+## Security Model
+
+| Layer | Protection |
+|---|---|
+| Next.js 16 Proxy | Redirects unauthenticated users away from `/admin` |
+| Server-side layout guard | Every admin page independently verifies the session |
+| Supabase Row Level Security | Database enforces read-only for public, write requires auth |
+| Supabase Auth | Passwords managed entirely in Supabase — never in code |
+
+The admin URL is not hidden, but without the correct password nothing is accessible. Even if the UI were bypassed, the database refuses all writes from unauthenticated requests.
 
 ---
 
@@ -61,45 +104,70 @@ Changes made in the admin dashboard reflect on the public site within 60 seconds
 ```
 src/
 ├── app/
-│   ├── admin/           # Private CMS (login, dashboard, CRUD pages)
+│   ├── admin/                  # Private CMS
+│   │   ├── (dash)/             # Protected route group
+│   │   │   ├── page.tsx        # Dashboard overview
+│   │   │   ├── profile/        # Profile editor
+│   │   │   ├── projects/       # Projects CRUD
+│   │   │   ├── skills/         # Skills manager
+│   │   │   ├── experience/     # Experience CRUD
+│   │   │   ├── education/      # Education CRUD
+│   │   │   └── messages/       # Messages inbox
+│   │   └── login/              # Admin login page
 │   ├── api/
-│   │   ├── admin/       # Server-side auth proxy
-│   │   └── contact/     # Contact form handler
-│   └── page.tsx         # Public portfolio (fetches from DB)
+│   │   ├── admin/login/        # Server-side auth proxy
+│   │   └── contact/            # Contact form handler
+│   └── page.tsx                # Public portfolio
 ├── components/
-│   ├── admin/           # Dashboard UI components
-│   ├── layout/          # Navbar, Footer
-│   ├── sections/        # Hero, About, Skills, Projects, Experience...
-│   └── ui/              # Shared UI primitives
+│   ├── admin/                  # Dashboard UI components
+│   │   ├── AdminShell.tsx      # Sidebar + mobile drawer
+│   │   ├── ProfileForm.tsx     # Profile editor form
+│   │   ├── ProjectForm.tsx     # Project add/edit form
+│   │   ├── ProjectsTable.tsx   # Projects list with actions
+│   │   ├── SkillsManager.tsx   # Skills CRUD UI
+│   │   ├── ExperienceForm.tsx  # Experience form
+│   │   ├── ExperienceList.tsx  # Experience list
+│   │   ├── EducationForm.tsx   # Education form
+│   │   ├── EducationList.tsx   # Education list
+│   │   └── MessagesInbox.tsx   # Messages inbox UI
+│   ├── layout/
+│   │   ├── Navbar.tsx          # Sticky navbar (profile-driven)
+│   │   └── Footer.tsx          # Footer (profile-driven)
+│   ├── sections/               # All public portfolio sections
+│   └── ui/                     # Shared UI primitives
 └── lib/
-    ├── admin/actions.ts  # Server actions (CRUD)
-    ├── content.ts        # Public content layer (DB + static fallback)
-    ├── data.ts           # Static fallback data
-    └── supabase/         # Server + browser clients
+    ├── admin/actions.ts        # Server actions (all CRUD)
+    ├── content.ts              # Public content layer (DB + fallback)
+    ├── data.ts                 # Static fallback data
+    └── supabase/               # Server + browser Supabase clients
 supabase/
-    ├── schema.sql        # Tables + RLS policies + seed
-    └── seed-content.sql  # Skills, experience, education, profile
+├── schema.sql                  # Tables, RLS policies, seed projects
+├── seed-content.sql            # Skills, experience, education, profile
+├── add-edumate.sql             # EduMate AI project + E-Commerce URL
+└── dedupe.sql                  # Deduplication utility
 ```
 
 ---
 
 ## Local Setup
 
-### 1. Install dependencies
+### 1. Clone and install
 
 ```bash
+git clone https://github.com/anchoredinlord/portfolio.git
+cd portfolio
 npm install --legacy-peer-deps
 ```
 
 ### 2. Create a Supabase project
 
-Go to [supabase.com](https://supabase.com), create a free project, then:
+Go to [supabase.com](https://supabase.com) → New project, then:
 
-- Run `supabase/schema.sql` in the SQL Editor
-- Run `supabase/seed-content.sql` in the SQL Editor
-- Create an admin user: **Authentication → Users → Add user**
+- **SQL Editor** → run `supabase/schema.sql`
+- **SQL Editor** → run `supabase/seed-content.sql`
+- **Authentication → Users → Add user** → your email + password → check "Auto Confirm User"
 
-### 3. Configure environment variables
+### 3. Environment variables
 
 ```bash
 cp .env.example .env
@@ -110,36 +178,51 @@ Fill in `.env`:
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-RESEND_API_KEY=your-resend-key        # optional
-CONTACT_EMAIL=your@email.com
+RESEND_API_KEY=your-resend-key        # optional — for email notifications
+CONTACT_EMAIL=your@email.com          # optional
 ```
 
-### 4. Run the dev server
+### 4. Run dev server
 
 ```bash
 npm run dev
 ```
 
-- Public site: [http://localhost:3000](http://localhost:3000)
-- Admin login: [http://localhost:3000/admin/login](http://localhost:3000/admin/login)
+- Public portfolio: http://localhost:3000
+- Admin login: http://localhost:3000/admin/login
 
 ---
 
 ## Deployment (Vercel)
 
-1. Push to GitHub and import the repo in [vercel.com](https://vercel.com)
-2. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` as environment variables
-3. Deploy — Vercel builds and serves it automatically
-
-In Supabase: **Authentication → URL Configuration → Site URL** → set to your production domain.
+1. Push to GitHub and import repo at [vercel.com](https://vercel.com)
+2. Add environment variables in Vercel project settings:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+3. Redeploy to apply env vars
+4. Supabase → **Authentication → URL Configuration** → set Site URL to your live domain
 
 ---
 
-## About Me
+## Projects
+
+| Project | Category | Live |
+|---|---|---|
+| EduMate AI | AI / Telegram Bot | [t.me/EduMateAI_bot](https://t.me/EduMateAI_bot) |
+| E-Commerce Platform | Full-Stack | [gabaa.vercel.app](https://gabaa.vercel.app) |
+| Student Academic Record System | Full-Stack | GitHub |
+| Inventory Tracker System | Backend | GitHub |
+| AI Chat Application | Backend / AI | GitHub |
+| Developer Portfolio | Full-Stack | [demozmoti.vercel.app](https://demozmoti.vercel.app) |
+
+---
+
+## About
 
 **Damoze Motuma** — Software Engineering student at Haramaya University (2024–2028).  
 Focused on full-stack development, backend engineering, database systems, and AI integration.
 
+- Portfolio: [demozmoti.vercel.app](https://demozmoti.vercel.app)
 - GitHub: [github.com/anchoredinlord](https://github.com/anchoredinlord)
 - LinkedIn: [linkedin.com/in/damozemotuma](https://linkedin.com/in/damozemotuma)
 - Email: damozemotumaguyasa@gmail.com
